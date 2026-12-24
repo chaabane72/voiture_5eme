@@ -49,6 +49,30 @@ basic.forever(function () {
 })
 ```
 
+## Exemple : piloter avec la télécommande
+
+```blocks
+basic.forever(function () {
+    if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Haut)) {
+        chaabaneRobot.deplacer(MouvementRobot.Avance, 60)
+    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Bas)) {
+        chaabaneRobot.deplacer(MouvementRobot.Recule, 60)
+    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Gauche)) {
+        chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 60)
+    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Droite)) {
+        chaabaneRobot.deplacer(MouvementRobot.PivoteDroite, 60)
+    } else {
+        chaabaneRobot.arreter()
+    }
+})
+```
+
+| Touche | ▲ | ▼ | ◀ | ▶ | OK | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | * | # |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Numéro | 70 | 21 | 68 | 67 | 64 | 82 | 22 | 25 | 13 | 12 | 24 | 94 | 8 | 28 | 90 | 66 | 74 |
+
+Quand la télécommande est utilisée, le capteur à ultrasons mesure seulement jusqu'à 1 m (il donne 400 au-delà).
+
 ## Si quelque chose est inversé
 
 Les broches et les valeurs des capteurs sont en haut de `main.ts`, dans la partie « RÉGLAGES ».

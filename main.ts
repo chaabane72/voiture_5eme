@@ -14,6 +14,7 @@ const BROCHE_OBSTACLE_DROITE = DigitalPin.P11
 const BROCHE_TRIG = DigitalPin.P14
 const BROCHE_ECHO = DigitalPin.P15
 const BROCHE_LUMIERE = AnalogPin.P1
+const BROCHE_TELECOMMANDE = DigitalPin.P16
 
 const VALEUR_NOIR = 1       // valeur du capteur de ligne sur le noir
 const VALEUR_OBSTACLE = 0   // valeur du détecteur devant un obstacle
@@ -56,6 +57,43 @@ enum CouleurSol {
     Blanc = 0
 }
 
+enum ToucheTelecommande {
+    //% block="▲"
+    Haut = 70,
+    //% block="▼"
+    Bas = 21,
+    //% block="◀"
+    Gauche = 68,
+    //% block="▶"
+    Droite = 67,
+    //% block="OK"
+    Ok = 64,
+    //% block="0"
+    T0 = 82,
+    //% block="1"
+    T1 = 22,
+    //% block="2"
+    T2 = 25,
+    //% block="3"
+    T3 = 13,
+    //% block="4"
+    T4 = 12,
+    //% block="5"
+    T5 = 24,
+    //% block="6"
+    T6 = 94,
+    //% block="7"
+    T7 = 8,
+    //% block="8"
+    T8 = 28,
+    //% block="9"
+    T9 = 90,
+    //% block="*"
+    Etoile = 66,
+    //% block="#"
+    Diese = 74
+}
+
 enum SensMoteur {
     //% block="avant"
     Avant = 0,
@@ -81,7 +119,7 @@ enum CouleurLed {
 }
 
 //% color="#0B7A75" icon="\uf1b9" weight=100 block="Robot"
-//% groups="['Suivi de ligne', 'Capteurs infrarouges', 'Capteur à ultrasons', 'Déplacements', 'Lumières']"
+//% groups="['Suivi de ligne', 'Capteurs infrarouges', 'Capteur à ultrasons', 'Télécommande', 'Déplacements', 'Lumières']"
 namespace chaabaneRobot {
 
     // ---------- Circuit PCA9685 (moteurs et LED), en I2C ----------
@@ -219,17 +257,86 @@ namespace chaabaneRobot {
         pins.digitalWritePin(BROCHE_TRIG, 0)
 
         let cm = DISTANCE_MAXI
+        // Avec la télécommande, mesure limitée à 1 m : plus rapide, pour ne pas manquer une touche
+        const dureeMaxi = telecommandePrete ? 5800 : 23200
         debut = input.runningTimeMicros()
         while (pins.digitalReadPin(BROCHE_ECHO) == 0 && input.runningTimeMicros() - debut < 5000) { }
         if (pins.digitalReadPin(BROCHE_ECHO) == 1) {
             debut = input.runningTimeMicros()
-            while (pins.digitalReadPin(BROCHE_ECHO) == 1 && input.runningTimeMicros() - debut < 23200) { }
+            while (pins.digitalReadPin(BROCHE_ECHO) == 1 && input.runningTimeMicros() - debut < dureeMaxi) { }
             // Le son fait l'aller-retour : 58 microsecondes par centimètre
-            cm = Math.min(DISTANCE_MAXI, Math.round((input.runningTimeMicros() - debut) / 58))
+            const duree = input.runningTimeMicros() - debut
+            if (duree < dureeMaxi) cm = Math.round(duree / 58)
         }
         derniereMesure = input.runningTime()
         derniereDistance = cm
         return cm
+    }
+
+    // ==================== Télécommande infrarouge ====================
+
+    const DELAI_RELACHE = 250   // sans signal depuis 250 ms : la touche est relâchée
+    let telecommandePrete = false
+    let bitsRecus = -1
+    let commande = 0
+    let commandeInverse = 0
+    let codeTouche = 0
+    let dernierSignal = 0
+
+    function recevoir(duree: number): void {
+        if (duree > 3375 && duree < 5625) {             // début d'un message (4,5 ms)
+            bitsRecus = 0
+            commande = 0
+            commandeInverse = 0
+        } else if (duree > 1900 && duree < 2800) {      // touche maintenue (2,25 ms)
+            bitsRecus = -1
+            if (input.runningTime() - dernierSignal < DELAI_RELACHE) dernierSignal = input.runningTime()
+        } else if (duree >= 2800) {                     // silence ou signal inconnu
+            bitsRecus = -1
+        } else if (bitsRecus >= 0) {
+            const un = duree > 1100 ? 1 : 0             // 1,69 ms = 1 ; 0,56 ms = 0
+            if (bitsRecus >= 24) commandeInverse |= un << (bitsRecus - 24)
+            else if (bitsRecus >= 16) commande |= un << (bitsRecus - 16)
+            bitsRecus++
+            if (bitsRecus == 32) {
+                bitsRecus = -1
+                if (commande + commandeInverse == 255) {
+                    codeTouche = commande
+                    dernierSignal = input.runningTime()
+                }
+            }
+        }
+    }
+
+    function demarrerTelecommande(): void {
+        if (telecommandePrete) return
+        telecommandePrete = true
+        pins.setPull(BROCHE_TELECOMMANDE, PinPullMode.PullUp)
+        pins.onPulsed(BROCHE_TELECOMMANDE, PulseValue.High, function () {
+            recevoir(pins.pulseDuration())
+        })
+    }
+
+    /**
+     * Numéro de la touche appuyée sur la télécommande. Donne 0 si aucune touche n'est appuyée.
+     */
+    //% blockId=chaabane_robot_code
+    //% block="télécommande : numéro reçu"
+    //% group="Télécommande" weight=90
+    export function numeroTelecommande(): number {
+        demarrerTelecommande()
+        if (codeTouche != 0 && input.runningTime() - dernierSignal > DELAI_RELACHE) codeTouche = 0
+        return codeTouche
+    }
+
+    /**
+     * Vrai tant que cette touche de la télécommande est appuyée.
+     */
+    //% blockId=chaabane_robot_touche
+    //% block="télécommande : touche $touche appuyée"
+    //% group="Télécommande" weight=100
+    export function toucheTelecommande(touche: ToucheTelecommande): boolean {
+        return numeroTelecommande() == touche
     }
 
     // ==================== Déplacements ====================
