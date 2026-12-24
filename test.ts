@@ -1,6 +1,6 @@
 // Suivi de ligne
 basic.forever(function () {
-    if (chaabaneRobot.deuxCapteurs(CouleurSol.Noir)) {
+    if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Noir)) {
         chaabaneRobot.deplacer(MouvementRobot.Avance, 50)
     } else if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Blanc)) {
         chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 50)

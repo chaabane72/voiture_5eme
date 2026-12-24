@@ -30,13 +30,6 @@ enum CoteRobot {
     Droit = 1
 }
 
-enum DirectionRobot {
-    //% block="gauche"
-    Gauche = 0,
-    //% block="droite"
-    Droite = 1
-}
-
 enum MouvementRobot {
     //% block="avance"
     Avance = 0,
@@ -88,7 +81,7 @@ enum CouleurLed {
 }
 
 //% color="#0B7A75" icon="\uf1b9" weight=100 block="Robot"
-//% groups="['Suivi de ligne', 'Obstacles', 'Déplacements', 'Lumières']"
+//% groups="['Suivi de ligne', 'Capteurs infrarouges', 'Capteur à ultrasons', 'Déplacements', 'Lumières']"
 namespace chaabaneRobot {
 
     // ---------- Circuit PCA9685 (moteurs et LED), en I2C ----------
@@ -173,19 +166,7 @@ namespace chaabaneRobot {
             && droitNoir() == (droit == CouleurSol.Noir)
     }
 
-    /**
-     * Vrai si les deux capteurs de ligne sont sur la même couleur choisie.
-     */
-    //% blockId=chaabane_robot_deux_capteurs
-    //% block="les deux capteurs de ligne sont sur le $couleur"
-    //% group="Suivi de ligne" weight=90
-    export function deuxCapteurs(couleur: CouleurSol): boolean {
-        const g = gaucheNoir()
-        const d = droitNoir()
-        return couleur == CouleurSol.Noir ? g && d : !g && !d
-    }
-
-    // ==================== Obstacles ====================
+    // ==================== Capteurs infrarouges et à ultrasons ====================
 
     pins.setPull(BROCHE_OBSTACLE_GAUCHE, PinPullMode.PullNone)
     pins.setPull(BROCHE_OBSTACLE_DROITE, PinPullMode.PullNone)
@@ -196,13 +177,13 @@ namespace chaabaneRobot {
     let derniereDistance = DISTANCE_MAXI
 
     /**
-     * Vrai si le détecteur infrarouge de ce côté voit un obstacle.
+     * Vrai si le capteur infrarouge de ce côté voit un obstacle. Il répond seulement oui ou non.
      */
     //% blockId=chaabane_robot_obstacle
-    //% block="obstacle détecté à $direction"
-    //% group="Obstacles" weight=100
-    export function obstacle(direction: DirectionRobot): boolean {
-        const broche = direction == DirectionRobot.Gauche ? BROCHE_OBSTACLE_GAUCHE : BROCHE_OBSTACLE_DROITE
+    //% block="capteur infrarouge $cote détecte un obstacle"
+    //% group="Capteurs infrarouges" weight=100
+    export function obstacle(cote: CoteRobot): boolean {
+        const broche = cote == CoteRobot.Gauche ? BROCHE_OBSTACLE_GAUCHE : BROCHE_OBSTACLE_DROITE
         return pins.digitalReadPin(broche) == VALEUR_OBSTACLE
     }
 
@@ -210,9 +191,9 @@ namespace chaabaneRobot {
      * Vrai si le capteur à ultrasons voit un obstacle plus proche que la distance choisie.
      */
     //% blockId=chaabane_robot_obstacle_proche
-    //% block="obstacle à moins de $cm cm devant"
+    //% block="capteur à ultrasons : obstacle à moins de $cm cm"
     //% cm.min=3 cm.max=100 cm.defl=10
-    //% group="Obstacles" weight=90
+    //% group="Capteur à ultrasons" weight=90
     export function obstacleProche(cm: number): boolean {
         return distance() < cm
     }
@@ -221,8 +202,8 @@ namespace chaabaneRobot {
      * Distance mesurée devant le robot, en centimètres. Donne 400 si rien n'est détecté.
      */
     //% blockId=chaabane_robot_distance
-    //% block="distance devant (cm)"
-    //% group="Obstacles" weight=80
+    //% block="capteur à ultrasons : distance (cm)"
+    //% group="Capteur à ultrasons" weight=80
     export function distance(): number {
         // Au plus une mesure toutes les 50 ms, pour ne pas entendre l'écho précédent
         if (input.runningTime() - derniereMesure < 50) return derniereDistance

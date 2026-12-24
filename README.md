@@ -13,7 +13,7 @@ Extension MakeCode en français pour le robot K-bit (Keyestudio KS0426) et la ca
 
 ```blocks
 basic.forever(function () {
-    if (chaabaneRobot.deuxCapteurs(CouleurSol.Noir)) {
+    if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Noir)) {
         chaabaneRobot.deplacer(MouvementRobot.Avance, 50)
     } else if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Blanc)) {
         chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 50)
@@ -24,6 +24,11 @@ basic.forever(function () {
     }
 })
 ```
+
+## Deux sortes de capteurs d'obstacle
+
+- **Capteurs infrarouges** (gauche et droit) : ils répondent seulement oui ou non.
+- **Capteur à ultrasons** (les deux « yeux » devant) : il mesure la distance en centimètres.
 
 ## Tourner ou pivoter ?
 
@@ -51,7 +56,7 @@ Les broches et les valeurs des capteurs sont en haut de `main.ts`, dans la parti
 - Gauche et droite inversées pour la ligne : échanger `P13` et `P12`.
 - Noir et blanc inversés : mettre `VALEUR_NOIR` à 0.
 
-Le détecteur d'obstacle droit et le bouton B utilisent la même broche (P11) : ne pas utiliser les deux dans le même programme.
+Le capteur infrarouge droit et le bouton B utilisent la même broche (P11) : ne pas utiliser les deux dans le même programme.
 
 ## Si le robot n'avance pas
 
