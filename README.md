@@ -16,14 +16,19 @@ basic.forever(function () {
     if (chaabaneRobot.deuxCapteurs(CouleurSol.Noir)) {
         chaabaneRobot.deplacer(MouvementRobot.Avance, 50)
     } else if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Blanc)) {
-        chaabaneRobot.deplacer(MouvementRobot.TourneGauche, 50)
+        chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 50)
     } else if (chaabaneRobot.ligne(CouleurSol.Blanc, CouleurSol.Noir)) {
-        chaabaneRobot.deplacer(MouvementRobot.TourneDroite, 50)
+        chaabaneRobot.deplacer(MouvementRobot.PivoteDroite, 50)
     } else {
         chaabaneRobot.arreter()
     }
 })
 ```
+
+## Tourner ou pivoter ?
+
+- **avance / recule en tournant** : le robot fait un virage. La roue du côté choisi va deux fois moins vite.
+- **pivote** : le robot tourne sur place. Une roue avance, l'autre recule.
 
 ## Exemple : s'arrêter devant un obstacle
 

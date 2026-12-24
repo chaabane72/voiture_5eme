@@ -17,6 +17,10 @@ const BROCHE_LUMIERE = AnalogPin.P1
 
 const VALEUR_NOIR = 1       // valeur du capteur de ligne sur le noir
 const VALEUR_OBSTACLE = 0   // valeur du détecteur devant un obstacle
+
+// Pour « en tournant » : vitesse de la roue intérieure, en % de l'autre roue.
+// Plus petit = virage plus serré.
+const PART_ROUE_INTERIEURE = 50
 // ============================================================
 
 enum CoteRobot {
@@ -36,12 +40,20 @@ enum DirectionRobot {
 enum MouvementRobot {
     //% block="avance"
     Avance = 0,
+    //% block="avance en tournant à gauche"
+    TourneGauche = 2,
+    //% block="avance en tournant à droite"
+    TourneDroite = 3,
     //% block="recule"
     Recule = 1,
-    //% block="tourne à gauche"
-    TourneGauche = 2,
-    //% block="tourne à droite"
-    TourneDroite = 3
+    //% block="recule en tournant à gauche"
+    ReculeGauche = 6,
+    //% block="recule en tournant à droite"
+    ReculeDroite = 7,
+    //% block="pivote à gauche"
+    PivoteGauche = 4,
+    //% block="pivote à droite"
+    PivoteDroite = 5
 }
 
 enum CouleurSol {
@@ -242,7 +254,7 @@ namespace chaabaneRobot {
     // ==================== Déplacements ====================
 
     /**
-     * Le robot fait le mouvement choisi jusqu'au prochain ordre.
+     * Le robot fait le mouvement choisi jusqu'au prochain ordre. En tournant : il fait un virage. Pivoter : il tourne sur place.
      */
     //% blockId=chaabane_robot_deplacer
     //% block="le robot $mouvement à la vitesse $vitesse \\%"
@@ -250,10 +262,40 @@ namespace chaabaneRobot {
     //% inlineInputMode=inline
     //% group="Déplacements" weight=100
     export function deplacer(mouvement: MouvementRobot, vitesse: number): void {
-        const gaucheArriere = mouvement == MouvementRobot.Recule || mouvement == MouvementRobot.TourneGauche
-        const droitArriere = mouvement == MouvementRobot.Recule || mouvement == MouvementRobot.TourneDroite
-        commander(CoteRobot.Gauche, gaucheArriere ? SensMoteur.Arriere : SensMoteur.Avant, vitesse)
-        commander(CoteRobot.Droit, droitArriere ? SensMoteur.Arriere : SensMoteur.Avant, vitesse)
+        let gauche = vitesse
+        let droite = vitesse
+        let sensGauche = SensMoteur.Avant
+        let sensDroit = SensMoteur.Avant
+        switch (mouvement) {
+            case MouvementRobot.Recule:
+                sensGauche = SensMoteur.Arriere
+                sensDroit = SensMoteur.Arriere
+                break
+            case MouvementRobot.ReculeGauche:
+                sensGauche = SensMoteur.Arriere
+                sensDroit = SensMoteur.Arriere
+                gauche = vitesse * PART_ROUE_INTERIEURE / 100
+                break
+            case MouvementRobot.ReculeDroite:
+                sensGauche = SensMoteur.Arriere
+                sensDroit = SensMoteur.Arriere
+                droite = vitesse * PART_ROUE_INTERIEURE / 100
+                break
+            case MouvementRobot.TourneGauche:
+                gauche = vitesse * PART_ROUE_INTERIEURE / 100
+                break
+            case MouvementRobot.TourneDroite:
+                droite = vitesse * PART_ROUE_INTERIEURE / 100
+                break
+            case MouvementRobot.PivoteGauche:
+                sensGauche = SensMoteur.Arriere
+                break
+            case MouvementRobot.PivoteDroite:
+                sensDroit = SensMoteur.Arriere
+                break
+        }
+        commander(CoteRobot.Gauche, sensGauche, gauche)
+        commander(CoteRobot.Droit, sensDroit, droite)
     }
 
     /**
