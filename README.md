@@ -1,24 +1,24 @@
-# chaabane_robot
+# chaabane_robot_5eme
 
 Extension MakeCode en français pour le robot K-bit (Keyestudio KS0426) et la carte micro:bit.
 
 ## Installer l'extension
 
-1. Sur GitHub, créer un dépôt **public** nommé `chaabane_robot`.
+1. Sur GitHub, créer un dépôt **public** nommé `voiture_5eme`.
 2. Cliquer sur « uploading an existing file », déposer les fichiers `pxt.json`, `main.ts`, `test.ts` et `README.md`, puis valider avec « Commit changes ».
-3. Dans MakeCode, ouvrir un projet, cliquer sur **Extensions**, puis coller l'adresse du dépôt : `https://github.com/VOTRE_PSEUDO/chaabane_robot`
-4. Cliquer sur l'extension : la catégorie **Robot** apparaît.
+3. Dans MakeCode, ouvrir un projet, cliquer sur **Extensions**, puis coller l'adresse du dépôt : `https://github.com/VOTRE_PSEUDO/voiture_5eme`
+4. Cliquer sur l'extension : la catégorie **Robot 5ème** apparaît.
 
 ## Exemple : suivre une ligne noire
 
 ```blocks
 basic.forever(function () {
-    if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Noir)) {
-        chaabaneRobot.deplacer(MouvementRobot.Avance, 50)
-    } else if (chaabaneRobot.ligne(CouleurSol.Noir, CouleurSol.Blanc)) {
-        chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 50)
-    } else if (chaabaneRobot.ligne(CouleurSol.Blanc, CouleurSol.Noir)) {
-        chaabaneRobot.deplacer(MouvementRobot.PivoteDroite, 50)
+    if (chaabaneRobot.ligne(CouleurSol5.Noir, CouleurSol5.Noir)) {
+        chaabaneRobot.deplacer(Mouvement5.Avance, 50)
+    } else if (chaabaneRobot.ligne(CouleurSol5.Noir, CouleurSol5.Blanc)) {
+        chaabaneRobot.deplacer(Mouvement5.PivoteGauche, 50)
+    } else if (chaabaneRobot.ligne(CouleurSol5.Blanc, CouleurSol5.Noir)) {
+        chaabaneRobot.deplacer(Mouvement5.PivoteDroite, 50)
     } else {
         chaabaneRobot.arreter()
     }
@@ -41,10 +41,10 @@ basic.forever(function () {
 basic.forever(function () {
     if (chaabaneRobot.obstacleProche(10)) {
         chaabaneRobot.arreter()
-        chaabaneRobot.allumer(CouleurLed.Rouge)
+        chaabaneRobot.allumer(CouleurLed5.Rouge)
     } else {
-        chaabaneRobot.deplacer(MouvementRobot.Avance, 50)
-        chaabaneRobot.allumer(CouleurLed.Vert)
+        chaabaneRobot.deplacer(Mouvement5.Avance, 50)
+        chaabaneRobot.allumer(CouleurLed5.Vert)
     }
 })
 ```
@@ -53,14 +53,14 @@ basic.forever(function () {
 
 ```blocks
 basic.forever(function () {
-    if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Haut)) {
-        chaabaneRobot.deplacer(MouvementRobot.Avance, 60)
-    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Bas)) {
-        chaabaneRobot.deplacer(MouvementRobot.Recule, 60)
-    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Gauche)) {
-        chaabaneRobot.deplacer(MouvementRobot.PivoteGauche, 60)
-    } else if (chaabaneRobot.toucheTelecommande(ToucheTelecommande.Droite)) {
-        chaabaneRobot.deplacer(MouvementRobot.PivoteDroite, 60)
+    if (chaabaneRobot.toucheTelecommande(Touche5.Haut)) {
+        chaabaneRobot.deplacer(Mouvement5.Avance, 60)
+    } else if (chaabaneRobot.toucheTelecommande(Touche5.Bas)) {
+        chaabaneRobot.deplacer(Mouvement5.Recule, 60)
+    } else if (chaabaneRobot.toucheTelecommande(Touche5.Gauche)) {
+        chaabaneRobot.deplacer(Mouvement5.PivoteGauche, 60)
+    } else if (chaabaneRobot.toucheTelecommande(Touche5.Droite)) {
+        chaabaneRobot.deplacer(Mouvement5.PivoteDroite, 60)
     } else {
         chaabaneRobot.arreter()
     }

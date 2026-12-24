@@ -2,36 +2,14 @@
  * chaabane_robot : blocs en français pour le robot K-bit (Keyestudio KS0426)
  */
 
-// ============================================================
-//  RÉGLAGES : les seules lignes à changer si besoin
-// ============================================================
-// Si la gauche et la droite sont inversées, échanger P13 et P12.
-const BROCHE_LIGNE_GAUCHE = DigitalPin.P13
-const BROCHE_LIGNE_DROITE = DigitalPin.P12
-
-const BROCHE_OBSTACLE_GAUCHE = DigitalPin.P2
-const BROCHE_OBSTACLE_DROITE = DigitalPin.P11
-const BROCHE_TRIG = DigitalPin.P14
-const BROCHE_ECHO = DigitalPin.P15
-const BROCHE_LUMIERE = AnalogPin.P1
-const BROCHE_TELECOMMANDE = DigitalPin.P16
-
-const VALEUR_NOIR = 1       // valeur du capteur de ligne sur le noir
-const VALEUR_OBSTACLE = 0   // valeur du détecteur devant un obstacle
-
-// Pour « en tournant » : vitesse de la roue intérieure, en % de l'autre roue.
-// Plus petit = virage plus serré.
-const PART_ROUE_INTERIEURE = 50
-// ============================================================
-
-enum CoteRobot {
+enum CoteVoiture5 {
     //% block="gauche"
     Gauche = 0,
     //% block="droit"
     Droit = 1
 }
 
-enum MouvementRobot {
+enum Mouvement5 {
     //% block="avance"
     Avance = 0,
     //% block="avance en tournant à gauche"
@@ -50,14 +28,14 @@ enum MouvementRobot {
     PivoteDroite = 5
 }
 
-enum CouleurSol {
+enum CouleurSol5 {
     //% block="noir"
     Noir = 1,
     //% block="blanc"
     Blanc = 0
 }
 
-enum ToucheTelecommande {
+enum Touche5 {
     //% block="▲"
     Haut = 70,
     //% block="▼"
@@ -94,14 +72,14 @@ enum ToucheTelecommande {
     Diese = 74
 }
 
-enum SensMoteur {
+enum SensVoiture5 {
     //% block="avant"
     Avant = 0,
     //% block="arrière"
     Arriere = 1
 }
 
-enum CouleurLed {
+enum CouleurLed5 {
     //% block="rouge"
     Rouge = 0xFF0000,
     //% block="vert"
@@ -118,9 +96,31 @@ enum CouleurLed {
     Blanc = 0xFFFFFF
 }
 
-//% color="#0B7A75" icon="\uf1b9" weight=100 block="Robot"
+//% color="#0B7A75" icon="\uf1b9" weight=100 block="Robot 5ème"
 //% groups="['Suivi de ligne', 'Capteurs infrarouges', 'Capteur à ultrasons', 'Télécommande', 'Déplacements', 'Lumières']"
 namespace chaabaneRobot {
+
+    // ============================================================
+    //  RÉGLAGES : les seules lignes à changer si besoin
+    // ============================================================
+    // Si la gauche et la droite sont inversées, échanger P13 et P12.
+    const BROCHE_LIGNE_GAUCHE = DigitalPin.P13
+    const BROCHE_LIGNE_DROITE = DigitalPin.P12
+
+    const BROCHE_OBSTACLE_GAUCHE = DigitalPin.P2
+    const BROCHE_OBSTACLE_DROITE = DigitalPin.P11
+    const BROCHE_TRIG = DigitalPin.P14
+    const BROCHE_ECHO = DigitalPin.P15
+    const BROCHE_LUMIERE = AnalogPin.P1
+    const BROCHE_TELECOMMANDE = DigitalPin.P16
+
+    const VALEUR_NOIR = 1       // valeur du capteur de ligne sur le noir
+    const VALEUR_OBSTACLE = 0   // valeur du détecteur devant un obstacle
+
+    // Pour « en tournant » : vitesse de la roue intérieure, en % de l'autre roue.
+    // Plus petit = virage plus serré.
+    const PART_ROUE_INTERIEURE = 50
+    // ============================================================
 
     // ---------- Circuit PCA9685 (moteurs et LED), en I2C ----------
     const ADRESSE = 0x43
@@ -165,11 +165,11 @@ namespace chaabaneRobot {
         for (let voie = 4; voie < 7; voie++) ecrireVoie(voie, MAXI)
     }
 
-    function commander(cote: CoteRobot, sens: SensMoteur, vitesse: number): void {
+    function commander(cote: CoteVoiture5, sens: SensVoiture5, vitesse: number): void {
         demarrer()
         const v = Math.round(Math.constrain(vitesse, 0, 100) * MAXI / 100)
-        const s = sens == SensMoteur.Arriere ? MAXI : 0
-        if (cote == CoteRobot.Gauche) {
+        const s = sens == SensVoiture5.Arriere ? MAXI : 0
+        if (cote == CoteVoiture5.Gauche) {
             ecrireVoie(VOIE_SENS_GAUCHE, s)
             ecrireVoie(VOIE_VITESSE_GAUCHE, v)
         } else {
@@ -196,12 +196,12 @@ namespace chaabaneRobot {
      */
     //% blockId=chaabane_robot_ligne
     //% block="capteur gauche sur le $gauche et capteur droit sur le $droit"
-    //% gauche.defl=CouleurSol.Noir droit.defl=CouleurSol.Blanc
+    //% gauche.defl=CouleurSol5.Noir droit.defl=CouleurSol5.Blanc
     //% inlineInputMode=inline
     //% group="Suivi de ligne" weight=100
-    export function ligne(gauche: CouleurSol, droit: CouleurSol): boolean {
-        return gaucheNoir() == (gauche == CouleurSol.Noir)
-            && droitNoir() == (droit == CouleurSol.Noir)
+    export function ligne(gauche: CouleurSol5, droit: CouleurSol5): boolean {
+        return gaucheNoir() == (gauche == CouleurSol5.Noir)
+            && droitNoir() == (droit == CouleurSol5.Noir)
     }
 
     // ==================== Capteurs infrarouges et à ultrasons ====================
@@ -220,8 +220,8 @@ namespace chaabaneRobot {
     //% blockId=chaabane_robot_obstacle
     //% block="capteur infrarouge $cote détecte un obstacle"
     //% group="Capteurs infrarouges" weight=100
-    export function obstacle(cote: CoteRobot): boolean {
-        const broche = cote == CoteRobot.Gauche ? BROCHE_OBSTACLE_GAUCHE : BROCHE_OBSTACLE_DROITE
+    export function obstacle(cote: CoteVoiture5): boolean {
+        const broche = cote == CoteVoiture5.Gauche ? BROCHE_OBSTACLE_GAUCHE : BROCHE_OBSTACLE_DROITE
         return pins.digitalReadPin(broche) == VALEUR_OBSTACLE
     }
 
@@ -335,7 +335,7 @@ namespace chaabaneRobot {
     //% blockId=chaabane_robot_touche
     //% block="télécommande : touche $touche appuyée"
     //% group="Télécommande" weight=100
-    export function toucheTelecommande(touche: ToucheTelecommande): boolean {
+    export function toucheTelecommande(touche: Touche5): boolean {
         return numeroTelecommande() == touche
     }
 
@@ -349,41 +349,41 @@ namespace chaabaneRobot {
     //% vitesse.min=0 vitesse.max=100 vitesse.defl=50
     //% inlineInputMode=inline
     //% group="Déplacements" weight=100
-    export function deplacer(mouvement: MouvementRobot, vitesse: number): void {
+    export function deplacer(mouvement: Mouvement5, vitesse: number): void {
         let gauche = vitesse
         let droite = vitesse
-        let sensGauche = SensMoteur.Avant
-        let sensDroit = SensMoteur.Avant
+        let sensGauche = SensVoiture5.Avant
+        let sensDroit = SensVoiture5.Avant
         switch (mouvement) {
-            case MouvementRobot.Recule:
-                sensGauche = SensMoteur.Arriere
-                sensDroit = SensMoteur.Arriere
+            case Mouvement5.Recule:
+                sensGauche = SensVoiture5.Arriere
+                sensDroit = SensVoiture5.Arriere
                 break
-            case MouvementRobot.ReculeGauche:
-                sensGauche = SensMoteur.Arriere
-                sensDroit = SensMoteur.Arriere
+            case Mouvement5.ReculeGauche:
+                sensGauche = SensVoiture5.Arriere
+                sensDroit = SensVoiture5.Arriere
                 gauche = vitesse * PART_ROUE_INTERIEURE / 100
                 break
-            case MouvementRobot.ReculeDroite:
-                sensGauche = SensMoteur.Arriere
-                sensDroit = SensMoteur.Arriere
+            case Mouvement5.ReculeDroite:
+                sensGauche = SensVoiture5.Arriere
+                sensDroit = SensVoiture5.Arriere
                 droite = vitesse * PART_ROUE_INTERIEURE / 100
                 break
-            case MouvementRobot.TourneGauche:
+            case Mouvement5.TourneGauche:
                 gauche = vitesse * PART_ROUE_INTERIEURE / 100
                 break
-            case MouvementRobot.TourneDroite:
+            case Mouvement5.TourneDroite:
                 droite = vitesse * PART_ROUE_INTERIEURE / 100
                 break
-            case MouvementRobot.PivoteGauche:
-                sensGauche = SensMoteur.Arriere
+            case Mouvement5.PivoteGauche:
+                sensGauche = SensVoiture5.Arriere
                 break
-            case MouvementRobot.PivoteDroite:
-                sensDroit = SensMoteur.Arriere
+            case Mouvement5.PivoteDroite:
+                sensDroit = SensVoiture5.Arriere
                 break
         }
-        commander(CoteRobot.Gauche, sensGauche, gauche)
-        commander(CoteRobot.Droit, sensDroit, droite)
+        commander(CoteVoiture5.Gauche, sensGauche, gauche)
+        commander(CoteVoiture5.Droit, sensDroit, droite)
     }
 
     /**
@@ -393,8 +393,8 @@ namespace chaabaneRobot {
     //% block="arrêter le robot"
     //% group="Déplacements" weight=70
     export function arreter(): void {
-        commander(CoteRobot.Gauche, SensMoteur.Avant, 0)
-        commander(CoteRobot.Droit, SensMoteur.Avant, 0)
+        commander(CoteVoiture5.Gauche, SensVoiture5.Avant, 0)
+        commander(CoteVoiture5.Droit, SensVoiture5.Avant, 0)
     }
 
     /**
@@ -405,7 +405,7 @@ namespace chaabaneRobot {
     //% vitesse.min=0 vitesse.max=100 vitesse.defl=50
     //% inlineInputMode=inline
     //% group="Déplacements" weight=60
-    export function moteur(cote: CoteRobot, sens: SensMoteur, vitesse: number): void {
+    export function moteur(cote: CoteVoiture5, sens: SensVoiture5, vitesse: number): void {
         commander(cote, sens, vitesse)
     }
 
@@ -417,7 +417,7 @@ namespace chaabaneRobot {
     //% blockId=chaabane_robot_allumer
     //% block="allumer les LED en $couleur"
     //% group="Lumières" weight=100
-    export function allumer(couleur: CouleurLed): void {
+    export function allumer(couleur: CouleurLed5): void {
         demarrer()
         ecrireVoie(VOIE_ROUGE, (couleur & 0xFF0000) ? 0 : MAXI)
         ecrireVoie(VOIE_VERT, (couleur & 0x00FF00) ? 0 : MAXI)
