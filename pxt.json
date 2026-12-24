@@ -1,0 +1,20 @@
+{
+    "name": "chaabane_robot",
+    "version": "1.2.0",
+    "description": "Blocs en français pour le robot K-bit (Keyestudio KS0426) et la carte micro:bit",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "main.ts",
+        "README.md"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "supportedTargets": [
+        "microbit"
+    ],
+    "public": true
+}
